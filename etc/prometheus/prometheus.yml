@@ -1,0 +1,127 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Métricas do próprio Prometheus
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Node Exporter local
+  - job_name: 'NAME-JOB'
+    static_configs:
+      - targets: ['node-exporter:9796']
+        labels:
+          nodename: 'name_ec2'
+          environment: 'production'
+          account: 'admin'
+  
+
+   # SERVICE DISCOVERY - Conta ADMIN  ##SEM USER-CLI ACCESS KEYS
+  - job_name: 'ADMIN-Grafana'
+    ec2_sd_configs:
+      - region: us-east-1
+        port: 9796
+        profile: admin
+        refresh_interval: 60s
+        filters:
+          - name: instance-state-name
+            values: ['running']
+    relabel_configs:
+      - source_labels: [__meta_ec2_private_ip]
+        regex: (.*)
+        target_label: __address__
+        replacement: ${1}:9796
+      - source_labels: [__meta_ec2_tag_Name]
+        target_label: nodename
+      - source_labels: [__meta_ec2_instance_id]
+        target_label: instance_id
+      - source_labels: [__meta_ec2_availability_zone]
+        target_label: availability_zone
+      - source_labels: [__meta_ec2_tag_Environment]
+        target_label: environment
+      - source_labels: [__meta_ec2_tag_Role]
+        target_label: role
+      - target_label: account
+        replacement: 'admin'
+
+  # SERVICE DISCOVERY - Conta DEV
+  - job_name: 'CONCRETO-DEV'
+    ec2_sd_configs:
+      - region: us-east-1
+        port: 9796
+        profile: dev
+        refresh_interval: 60s
+        filters:
+          - name: instance-state-name
+            values: ['running']
+    relabel_configs:
+      - source_labels: [__meta_ec2_private_ip]
+        target_label: __address__
+        replacement: ${1}:9796
+      - source_labels: [__meta_ec2_tag_Name]
+        target_label: nodename
+      - source_labels: [__meta_ec2_instance_id]
+        target_label: instance_id
+      - source_labels: [__meta_ec2_availability_zone]
+        target_label: availability_zone
+      - source_labels: [__meta_ec2_tag_Environment]
+        target_label: environment
+      - target_label: account
+        replacement: 'dev'
+
+
+  # SERVICE DISCOVERY - Conta STG
+  - job_name: 'CONCRETO-STG'
+    ec2_sd_configs:
+      - region: us-east-1
+        port: 9796
+        profile: stg
+        refresh_interval: 60s
+        filters:
+          - name: instance-state-name
+            values: ['running']
+    relabel_configs:
+      - source_labels: [__meta_ec2_private_ip]
+        target_label: __address__
+        replacement: ${1}:9796
+      - source_labels: [__meta_ec2_tag_Name]
+        target_label: nodename
+      - source_labels: [__meta_ec2_instance_id]
+        target_label: instance_id
+      - source_labels: [__meta_ec2_availability_zone]
+        target_label: availability_zone
+      - source_labels: [__meta_ec2_tag_Environment]
+        target_label: environment
+      - source_labels: [__meta_ec2_tag_Role]
+        target_label: role
+      - target_label: account
+        replacement: 'stg'
+
+  # SERVICE DISCOVERY - Conta PROD
+  - job_name: 'CONCRETO-PROD'
+    ec2_sd_configs:
+      - region: us-east-1
+        port: 9796
+        profile: prod
+        refresh_interval: 60s
+        filters:
+          - name: instance-state-name
+            values: ['running']
+    relabel_configs:
+      - source_labels: [__meta_ec2_private_ip]
+        target_label: __address__
+        replacement: ${1}:9796
+      - source_labels: [__meta_ec2_tag_Name]
+        target_label: nodename
+      - source_labels: [__meta_ec2_instance_id]
+        target_label: instance_id
+      - source_labels: [__meta_ec2_availability_zone]
+        target_label: availability_zone
+      - source_labels: [__meta_ec2_tag_Environment]
+        target_label: environment
+      - source_labels: [__meta_ec2_tag_Role]
+        target_label: role
+      - target_label: account
+        replacement: 'prod'
